@@ -38,30 +38,25 @@
 - [5. Deployment Example](#5-deployment-example)
   - [5.1 Connect the Modbus RTU devices](#51-connect-the-modbus-rtu-devices)
   - [5.2 Connect the network and power](#52-connect-the-network-and-power)
-  - [5.3 EMQX](#53-emqx)
+  - [5.3 EMQX MQTT Broker](#53-emqx-mqtt-broker)
     - [5.3.1 Sign up](#531-sign-up)
     - [5.3.2 Continue after the 404 page](#532-continue-after-the-404-page)
     - [5.3.3 Start a free account](#533-start-a-free-account)
     - [5.3.4 Create a project](#534-create-a-project)
     - [5.3.5 Create an EMQX Broker](#535-create-an-emqx-broker)
-    - [5.3.6 Select Serverless](#536-select-serverless)
-    - [5.3.7 Open the running deployment](#537-open-the-running-deployment)
+    - [5.3.6 Choose Plan](#536-choose-plan)
+    - [5.3.7 Open running deployment](#537-open-running-deployment)
     - [5.3.8 Skip the setup wizard](#538-skip-the-setup-wizard)
-    - [5.3.9 Record deployment details](#539-record-deployment-details)
+    - [5.3.9 Deployment Details](#539-deployment-details)
     - [5.3.10 Configure authentication](#5310-configure-authentication)
     - [5.3.11 Configure authorization](#5311-configure-authorization)
-  - [5.4 Connect to the Modbus MQTT Gateway Console](#54-connect-to-the-modbus-mqtt-gateway-console)
-    - [5.4.1 Settings](#541-settings)
-      - [5.4.1.1 General](#5411-general)
-      - [5.4.1.2 Network](#5412-network)
-      - [5.4.1.3 Modbus](#5413-modbus)
-    - [5.4.2 Database](#542-database)
-      - [5.4.2.1 Configure Modbus Mapping in `DEVICES`](#5421-configure-modbus-mapping-in-devices)
-      - [5.4.2.2 `REGISTER_VALUE`](#5422-register-value)
-    - [5.4.3 Reboot Device](#543-reboot-device)
-  - [5.5 Check Result](#55-check-result)
-    - [5.5.1 Database: `REGISTER_VALUE`](#551-register-value)
-    - [5.5.2 MQTTX Web Client](#552-mqttx-web-client)
+  - [5.4 Modbus MQTT Gateway](#54-modbus-mqtt-gateway)
+    - [5.4.x Check Result](#54x-check-result)
+      - [5.4.x.x Database: `REGISTER_VALUE`](#54xx-register-value)
+  - [5.5 EMQX MQTT Client](#55-emqx-mqtt-client)
+    - [5.5.1 Provide connection details](#551-provide-connection-details)
+    - [5.5.2 Connect](#552-connect)
+    - [5.5.3 Subscribe](#553-subscribe)
 - [6. Commissioning checklist](#6-commissioning-checklist)
 - [7. Troubleshooting](#7-troubleshooting)
 
@@ -82,7 +77,7 @@ topic and the register name. The application definition includes Ethernet,
 Wi-Fi, and cellular variants; the supplied generated firmware is the Ethernet
 build.
 
-![Modbus MQTT Gateway overview: Modbus RTU field devices connect to the gateway, which publishes to an MQTT broker for client applications](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/modbus_mqtt_gateway_overview.png)
+![Modbus MQTT Gateway overview: Modbus RTU field devices connect to the Modbus Gateway, which publishes to an MQTT broker for client applications](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/modbus_mqtt_gateway_overview.png)
 
 <br><br>
 
@@ -117,8 +112,8 @@ build.
 
 | Item | Setting |
 | --- | --- |
-| Ethernet | static IP/netmask/gateway, or DHCP  |
-| Wi-Fi (optional) | Station mode; DHCP or static IP/netmask/gateway; configure the SSID, security type, and password |
+| Ethernet | static IP/netmask/default gateway, or DHCP  |
+| Wi-Fi (optional) | Station mode; DHCP or static IP/netmask/default gateway; configure the SSID, security type, and password |
 | Cellular (optional) | Configure the carrier's Access Point Name (APN) and SIM Card Pin in the Cellular settings |
 | Time sync | SNTP against 216.239.35.0 (time.google.com), applied with the configured time zone |
 | `Modbus MQTT Gateway Console` | HTTP, port 80, 3 concurrent connections |
@@ -154,8 +149,8 @@ build.
 <a id="4-device-console"></a>
 ## 4. Modbus MQTT Gateway Console [↑](#bookmarks "Back to Bookmarks")
 
-The **Modbus MQTT Gateway Console** is the gateway's browser-based interface
-for viewing data and configuring the device. To open it, enter
+The **Modbus MQTT Gateway Console** is the Modbus Gateway's browser-based
+interface for viewing data and configuring the device. To open it, enter
 `http://<device-ip>` in your web browser.
 
 <br>
@@ -163,7 +158,7 @@ for viewing data and configuring the device. To open it, enter
 <a id="41-home"></a>
 ### 4.1 Home [↑](#bookmarks "Back to Bookmarks")
 
-The **Home** page gives you an overview of the gateway.
+The **Home** page gives you an overview of the Modbus Gateway.
 
 ![Modbus MQTT Gateway Console Home page](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/mqtt_modbus_gateway_home.png)
 
@@ -198,7 +193,7 @@ Start with the **General** tab to configure the `Web Admin Password` and
 #### 4.2.2 Network [↑](#bookmarks "Back to Bookmarks")
 
 For Ethernet, the **Network** tab gives you two options: use DHCP, or enter a
-static IP address, netmask, and gateway.
+static IP address, netmask, and default gateway.
 
 ![Modbus MQTT Gateway Console Settings, Network tab](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/mqtt_modbus_gateway_settings_network.png)
 
@@ -213,37 +208,38 @@ static IP address, netmask, and gateway.
 In the **Modbus** tab, you can configure Tibbit 05’s baud rate, parity, data
 bits, and poll interval.
 
-> **NOTE:** Make sure the baud rate matches your Modbus device; otherwise, the
-> gateway cannot poll its data.
+> **NOTE:** Make sure the baud rate matches your Modbus device; otherwise,
+> the Modbus Gateway cannot poll its data.
 
 ![Modbus MQTT Gateway Console Settings, Modbus tab](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/mqtt_modbus_gateway_settings_modbus.png)
 
 <a id="424-mqtt"></a>
 #### 4.2.4 MQTT [↑](#bookmarks "Back to Bookmarks")
 
-Configure the gateway’s connection to the MQTT broker in the **MQTT** tab.
+Configure the Modbus Gateway’s connection to the MQTT broker in the **MQTT** tab.
 
 > **NOTE:**
 > - `MQTT TLS Certificate File Path` is for the certificate provided by the MQTT broker.
-> - `MQTT Client Certificate File Path` is for the gateway's client certificate.
+> - `MQTT Client Certificate File Path` is for the Modbus Gateway's client
+>   certificate.
 
 ![Modbus MQTT Gateway Console Settings, MQTT tab](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/mqtt_modbus_gateway_settings_mqtt.png)
 
 <a id="425-wi-fi"></a>
 #### 4.2.5 Wi-Fi [↑](#bookmarks "Back to Bookmarks")
 
-Wi-Fi is optional on the `TCP Modbus Gateway`. To connect to a wireless
+Wi-Fi is optional on the Modbus Gateway. To connect to a wireless
 network, enter its SSID, security type, and password.
 
 > **NOTE:**
-> DHCP can be used, or a static IP address, netmask, and gateway can be configured.
+> DHCP can be used, or a static IP address, netmask, and default gateway can be configured.
 
 ![Modbus MQTT Gateway Console Settings, Wi-Fi tab](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/mqtt_modbus_gateway_settings_wifi.png)
 
 <a id="426-cellular"></a>
 #### 4.2.6 Cellular [↑](#bookmarks "Back to Bookmarks")
 
-Cellular is also optional on the `TCP Modbus Gateway`. To enable PPP access,
+Cellular is also optional on the Modbus Gateway. To enable PPP access,
 enter your carrier’s `Access Point Name` and the `SIM Card Pin` for your SIM.
 
 > **NOTE:** If your SIM card does not require a PIN, leave `SIM Card Pin` at
@@ -256,15 +252,14 @@ enter your carrier’s `Access Point Name` and the `SIM Card Pin` for your SIM.
 <a id="43-database"></a>
 ### 4.3 Database [↑](#bookmarks "Back to Bookmarks")
 
-For each Modbus value you want the gateway to monitor and publish, add an
-entry to the `DEVICES` tab. The gateway polls the configured registers at the
-polling interval and publishes their latest values to the MQTT broker.
+For each Modbus value you want the Modbus Gateway to monitor and publish, add
+an entry to the `DEVICES` tab.
 
 <a id="431-devices"></a>
 #### 4.3.1 DEVICES [↑](#bookmarks "Back to Bookmarks")
 
-The `DEVICES` tab contains the Modbus device and register mappings the gateway
-uses to poll values.
+The `DEVICES` tab contains the Modbus device and register mappings the Modbus
+Gateway uses to poll values.
 
 ![Modbus MQTT Gateway Console Database, DEVICES tab](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/mqtt_modbus_gateway_database_devices.png)
 
@@ -333,7 +328,8 @@ Find each code's reason and description in the table below.
 <a id="442-modbus_values_log"></a>
 #### 4.4.2 MODBUS_VALUES_LOG [↑](#bookmarks "Back to Bookmarks")
 
-Use this table to review the Modbus values the gateway has successfully polled, along with each value’s register name and timestamp.
+Use this table to review the Modbus values the Modbus Gateway has successfully
+polled, along with each value’s register name and timestamp.
 
 ![Modbus MQTT Gateway Console Log, MODBUS_VALUES_LOG tab](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/mqtt_modbus_gateway_log_modbus_value_log.png)
 
@@ -344,7 +340,8 @@ The `MQTT_OUTBOX` tab is designed to track outgoing messages that use **broker d
 It shows when each message was recorded, where it was sent, and details used to track delivery.
 
 > **NOTE:**
-> - This tab does not show whether the gateway is connected to the broker or whether a message was received.
+> - This tab does not show whether the Modbus Gateway is connected to the
+>   broker or whether a message was received.
 > - The current firmware sends Modbus values at QoS 0, so they do not appear in this table.
 
 ![Modbus MQTT Gateway Console Log, MQTT_OUTBOX tab](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/mqtt_modbus_gateway_log_mqtt_outbox.png)
@@ -359,7 +356,7 @@ It shows when each message was recorded, where it was sent, and details used to 
 
 Let's take a look at the **Commands** tab first. It provides controls to
 restart the device or initialize its stored settings:
-- **Reboot Device:** Restarts the gateway and applies the stored settings.
+- **Reboot Device:** Restarts the Modbus Gateway and applies the stored settings.
 - **Initialize Settings:** Restores the application settings to their default
   values. **A reboot is required.**
 
@@ -423,7 +420,8 @@ information each module records while the device is running:
 <a id="5-deployment-example"></a>
 ## 5. Deployment Example [↑](#bookmarks "Back to Bookmarks")
 
-In this deployment example, we are going to configure the gateway, map Modbus registers, connect to an EMQX broker, and check the published values.
+In this deployment example, we are going to configure the Modbus Gateway, map
+Modbus registers, connect to an EMQX broker, and check the published values.
 
 <br>
 
@@ -461,10 +459,13 @@ The device starts automatically; allow up to 20 seconds for it to boot and becom
 
 <br>
 
-<a id="53-emqx"></a>
-### 5.3 EMQX [↑](#bookmarks "Back to Bookmarks")
+<a id="53-emqx-mqtt-broker"></a>
+### 5.3 EMQX MQTT Broker [↑](#bookmarks "Back to Bookmarks")
 
-This section shows how to create and configure an EMQX Cloud Serverless deployment for the gateway. We’ll connect the gateway to this broker in the next section.
+This section shows how to create and configure an EMQX Cloud Serverless
+deployment for the Modbus Gateway. The next section sets up EMQX's built-in
+MQTT Client. Configure the Modbus Gateway in Section 5.5 before connecting the
+client.
 
 <a id="531-sign-up"></a>
 #### 5.3.1 Sign up [↑](#bookmarks "Back to Bookmarks")
@@ -507,25 +508,26 @@ In Project Overview, click `+ New` to create a new EMQX Broker.
 
 ![Create a new EMQX Broker](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/EMQX_create_new_emqx_broker_example.png)
 
-<a id="536-select-serverless"></a>
-#### 5.3.6 Select Serverless [↑](#bookmarks "Back to Bookmarks")
+<a id="536-choose-plan"></a>
+#### 5.3.6 Choose Plan [↑](#bookmarks "Back to Bookmarks")
 
-On the **Create a New EMQX Broker** page, select **Serverless** as the
-deployment type. Serverless is suitable for this example because it includes
-a free monthly quota and does not require a credit card when the monthly spend
-limit remains `0`.
+On the next page, configure the deployment:
+
+- **Deployment type:** Select **Serverless**.
+- **Region:** Choose your region, for example, **Asia-Pacific**.
+- **Deployment Name:** Enter `Tibbo_MQTT_Modbus_Gateway_Deployment`.
+- Leave all other settings at their default values.
+
+> **NOTE:** Serverless includes a free monthly quota and does not require a
+> credit card as long as the monthly spend limit remains `0`. If the free quota
+> is exceeded, the broker is stopped until the next quota period.
 
 ![Select the Serverless deployment type](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/EMQX_serverless_plan_example.png)
 
-> **NOTE:** Keep the monthly spend limit at `0` to avoid paid usage. If the free
-> quota is exceeded, the broker is stopped until the next quota period.
+<a id="537-open-running-deployment"></a>
+#### 5.3.7 Open running deployment [↑](#bookmarks "Back to Bookmarks")
 
-<a id="537-open-the-running-deployment"></a>
-#### 5.3.7 Open the running deployment [↑](#bookmarks "Back to Bookmarks")
-
-After deployment, open **EMQX Brokers** and confirm that the Serverless
-deployment status is **Running**. Click the existing deployment card to open
-it.
+Confirm that the Serverless deployment status is **Running**. Click the `Deployment card` to open it (as marked in the screenshot).
 
 ![Open the running EMQX deployment](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/EMQX_open_running_deployment_example.png)
 
@@ -539,10 +541,10 @@ If the EMQX Broker Quick Start wizard appears, click **Skip Setup**.
 
 ![Skip the EMQX Broker Quick Start wizard](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/EMQX_skip_setup_example.png)
 
-<a id="539-record-deployment-details"></a>
-#### 5.3.9 Record deployment details [↑](#bookmarks "Back to Bookmarks")
+<a id="539-deployment-details"></a>
+#### 5.3.9 Deployment Details [↑](#bookmarks "Back to Bookmarks")
 
-Open **Deployment Overview** and record the MQTT connection details:
+Open **Deployment Overview** and write down the MQTT connection details:
 
 - **Address:** `bcfe6744.ala.asia-southeast1.emqxsl.com`
 - **Port:** `8883`
@@ -554,14 +556,17 @@ example:
 C:\Users\<username>\Downloads\EMQX
 ```
 
-The deployment can be stopped by clicking **STOP**.
+> **REMINDER:** A running deployment can be stopped by clicking the **STOP** button.
 
 ![EMQX deployment overview](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/EMQX_deployment_overview_example.png)
 
 <a id="5310-configure-authentication"></a>
 #### 5.3.10 Configure authentication [↑](#bookmarks "Back to Bookmarks")
 
-Open **Authentication** → **Default Authentication**, then click **Add**.
+To allow the Modbus Gateway to connect to EMQX, we’ll configure authentication
+and authorization.
+
+First, open `Authentication` → `Default Authentication`, then click `Add`.
 
 ![EMQX authentication page](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/EMQX_authentication_example.png)
 
@@ -569,12 +574,10 @@ Enter a username, for example `tibbo_user`, and a strong, unique password.
 
 ![EMQX username and password fields](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/EMQX_authentication_username_password_example.png)
 
-> **NOTE:** Do not include the actual password in screenshots or documentation.
-
 <a id="5311-configure-authorization"></a>
 #### 5.3.11 Configure authorization [↑](#bookmarks "Back to Bookmarks")
 
-Open **Authorization** → **Default Authorization** → **Client ID**, then click
+Next, open `Authorization` → `Default Authorization` → `Client ID`, then click
 **Add**.
 
 ![EMQX authorization page](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/EMQX_authorization_example.png)
@@ -596,9 +599,11 @@ Under **Permissions**, click **Add** and enter:
 ![EMQX authorization permissions](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/EMQX_authorization_permissions_topic_example.png)
 
 > **NOTE:**
-> - Choose a unique Client ID for each gateway.
-> - `#` is an MQTT wildcard that matches every subtopic below the prefix. Use
->   it in authorization rules only, not in a published topic name.
+> - Choose a unique Client ID for each Modbus Gateway connected to this EMQX
+>   deployment.
+> - The `#` wildcard matches all subtopics under this prefix. Use it in the
+>   authorization rule, but leave it out of the topic prefix configured on the
+>   Modbus Gateway.
 > - This deployment uses Blacklist mode by default. The rule is valid, but
 >   clients without an Authorization rule are still allowed. Switch to
 >   Whitelist mode only after separate Publish and Subscribe rules have been
@@ -606,6 +611,62 @@ Under **Permissions**, click **Add** and enter:
 
 
 <br><br>
+
+<a id="54-modbus-mqtt-gateway"></a>
+### 5.4 Modbus MQTT Gateway [↑](#bookmarks "Back to Bookmarks")
+
+Configure the Modbus Gateway for this deployment. This includes its network
+connection, Modbus communication settings, and register mappings for the data
+to publish to EMQX.
+
+<a id="54x-check-result"></a>
+#### 5.4.x Check Result [↑](#bookmarks "Back to Bookmarks")
+
+<a id="54xx-register-value"></a>
+##### 5.4.x.x Database: `REGISTER_VALUE` [↑](#bookmarks "Back to Bookmarks")
+
+Check that `REGISTER_VALUE` contains the expected values polled by the Modbus
+Gateway.
+
+<a id="55-emqx-mqtt-client"></a>
+### 5.5 EMQX MQTT Client [↑](#bookmarks "Back to Bookmarks")
+
+Use EMQX's built-in MQTT Client to view the Modbus data published by the
+Modbus Gateway. Configure the client now, then connect and subscribe after
+completing the Modbus Gateway setup in Section 5.4.
+
+<a id="551-provide-connection-details"></a>
+#### 5.5.1 Provide connection details [↑](#bookmarks "Back to Bookmarks")
+
+In EMQX, open `Diagnostics` → `MQTT Client` and select **Connect with Added
+Authentication**. Enter these details:
+
+- **Username** and **Password:** Use the credentials created in [Section
+  5.3.10](#5310-configure-authentication).
+- **Topic:** Enter `tibbo/modbus/sensors/#`, matching the topic in the
+  authorization rule from [Section 5.3.11](#5311-configure-authorization).
+- **QoS:** Select **QoS 0**. The Modbus Gateway publishes messages at QoS 0.
+
+> **NOTE:** The Modbus Gateway supports QoS 0 only; QoS 1 and QoS 2 are not
+> supported. The `#` wildcard subscribes to all subtopics under
+> `tibbo/modbus/sensors/`. Use it in the subscription here; do not add it to
+> the Modbus Gateway's `MQTT Publish Topic Prefix`.
+
+![EMQX Diagnostics page, MQTT Client with authentication, topic, and QoS fields](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/EMQX_MQTT_client.png)
+
+<a id="552-connect"></a>
+#### 5.5.2 Connect [↑](#bookmarks "Back to Bookmarks")
+
+After completing the Modbus Gateway setup in Section 5.4, return to the EMQX
+MQTT Client and click **Connect**.
+
+<a id="553-subscribe"></a>
+#### 5.5.3 Subscribe [↑](#bookmarks "Back to Bookmarks")
+
+After the client connects, click **Subscribe** to receive Modbus data published
+by the Modbus Gateway.
+
+![EMQX MQTT Client showing the Subscribe button](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/EMQX_MQTT_client_subscribe.png)
 
 <a id="6-commissioning-checklist"></a>
 ## 6. Commissioning checklist [↑](#bookmarks "Back to Bookmarks")
@@ -627,7 +688,7 @@ Under **Permissions**, click **Add** and enter:
 9. In **Device Console > Database > TABLE_DEVICES_INPUT**, create the
    Modbus-to-SNMP mappings using this information.
 10. Restart the device to apply the mappings and settings.
-11. Confirm that the gateway polls the expected Modbus value.
+11. Confirm that the Modbus Gateway polls the expected Modbus value.
 12. Run `snmpwalk` on the enterprise branch, then use the returned full scalar
    OID with `snmpget`.
 13. Where safe, change the physical input or simulated register. Wait for a
