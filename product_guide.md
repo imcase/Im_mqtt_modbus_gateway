@@ -777,34 +777,35 @@ by the Modbus Gateway.
 <a id="6-commissioning-checklist"></a>
 ## 6. Commissioning checklist [↑](#bookmarks "Back to Bookmarks")
 
-<!-- TODO: Review and update this checklist for the Modbus MQTT Gateway. -->
-
-1. Install and check the RS-485 wiring.
-2. Connect the Ethernet cable and power adapter. Wait for the device to boot.
-3. Open the Device Console at the device's current IP address.
-4. In **Device Console > Settings > Config**, check the polling interval and
-   adjust it if needed.
-5. In **Device Console > Settings > Network**, configure the Ethernet settings
-   required by the local network.
-6. In **Device Console > Settings > SNMP**, configure the port and access
-   credentials required by the SNMP manager.
-7. Restrict management access to authorized hosts.
-8. Gather the Modbus register map, communication parameters, data format, and
-   expected values.
-9. In **Device Console > Database > TABLE_DEVICES_INPUT**, create the
-   Modbus-to-SNMP mappings using this information.
-10. Restart the device to apply the mappings and settings.
-11. Confirm that the Modbus Gateway polls the expected Modbus value.
-12. Run `snmpwalk` on the enterprise branch, then use the returned full scalar
-   OID with `snmpget`.
-13. Where safe, change the physical input or simulated register. Wait for a
-   Modbus poll and confirm that the SNMP value changes.
-14. If enabled, test each write mapping safely. Check the SNMP response and
-   verify the field-device register.
-15. After changing settings in the Device Console or via SNMP, verify the
-   stored values and restart the device.
-
-> For an SNMP reboot, send two signals within 10 seconds. Confirm that the device comes back online.
+1. Connect the Tibbo Modbus Sensor BP#02 to the Modbus Gateway and check the
+   RS-485 wiring as described in [Section 5.1](#51-connect-the-modbus-rtu-devices).
+2. Connect Ethernet and power, then allow up to 20 seconds for the Modbus
+   Gateway to boot as described in [Section 5.2](#52-connect-the-network-and-power).
+3. Create or confirm the EMQX Serverless deployment, record its address, port,
+   and CA certificate, and configure authentication and authorization in
+   [Section 5.3](#53-emqx-mqtt-broker).
+4. Open the Modbus MQTT Gateway Console at the Modbus Gateway's current IP
+   address.
+5. In **Settings**, set the `Device Time Zone` if needed and configure the
+   network to use DHCP or a static IP address. Confirm that the Modbus Gateway
+   has internet access.
+6. Check that the Modbus communication settings, including the baud rate,
+   match the connected sensor.
+7. In **Settings > MQTT**, verify the EMQX broker details, enable TLS, use port
+   `8883`, set the CA certificate path, and leave `#` out of
+   `MQTT Publish Topic Prefix`.
+8. In **Database > DEVICES**, add a mapping for each Modbus register value to
+   publish. Confirm the entries match the sensor's register map.
+9. Open **System > Reboot Device** and restart the Modbus Gateway to apply the
+   configuration. Allow up to 20 seconds for it to boot.
+10. Open **Database > REGISTER_VALUE** and confirm that the expected values
+    have been polled. If no data appears, wait 5 seconds and click `Refresh` a
+    few times.
+11. In the EMQX deployment overview, confirm that `Instance Status` is
+    **Running**.
+12. Configure the EMQX MQTT Client to subscribe to `tibbo/modbus/sensors/#`
+    at **QoS 0** as described in [Section 5.5](#55-emqx-mqtt-client). Confirm
+    that it receives data from the Modbus Gateway.
 
 <br><br>
 
@@ -813,19 +814,17 @@ by the Modbus Gateway.
 <a id="7-troubleshooting"></a>
 ## 7. Troubleshooting [↑](#bookmarks "Back to Bookmarks")
 
-<!-- TODO: Review and update these troubleshooting entries for the Modbus MQTT Gateway. -->
-
 | Symptom | Checks |
 | --- | --- |
-| SNMP responds but value is stale or zero | Verify the Modbus poll result, unit ID, function code, register addressing, serial settings, scaling, and byte/word order. An SNMP response alone does not prove the field link works. |
-| SNMP GET returns `No Such Object` or `No Such Instance` | Walk the configured enterprise branch and query the full scalar OID, including its `.0` instance suffix. |
-| No Modbus response | Check RS-485 polarity, termination/biasing, serial parameters, selected Tibbit/socket, unit ID, and whether the target actually supports the requested function/register. |
-| `TABLE_DEVICES_OUTPUT` is empty | Add at least one mapping to `TABLE_DEVICES_INPUT`, restart the device, wait for a polling interval, then click **Refresh**. |
-| Cannot add another Modbus mapping | `TABLE_DEVICES_INPUT` supports a maximum of 30 entries. Remove an unused mapping before adding another one. |
-| Polling is too slow or does not start as expected | Check **Settings > Config > Polling Interval**. The supported range is 0.1 to 60 seconds. |
-| SNMP SET fails | Confirm that the write community is correct and not empty, the object is read/write, the caller is authorized, the write mapping exists, and the field device accepts the function/value. |
-| SNMP response OID `65534` returns `IDLE` | Query it within 30 seconds of the `snmpset` command; the response then resets to `IDLE`. |
-| Device does not reboot through SNMP | Send `true` to `SYS_REBOOT_DEVICE` twice within 10 seconds. The first signal only starts the confirmation timer. |
-| Default initialization did not take effect | Restart the device after **Initialize Settings** or an MD-button reset. |
-| Value has the wrong magnitude | Check signedness, scale factor, register count, and byte/word order. |
+| Cannot open the Modbus MQTT Gateway Console | Confirm the Modbus Gateway IP address on the LCD or DHCP server, verify network reachability, and use HTTP port `80`. See [Section 4.2.2](#422-network). |
+| No Ethernet address is assigned | Check the Ethernet cable, switch port, and DHCP server. If DHCP is disabled, verify the static IP address, netmask, and gateway. See [Section 4.2.2](#422-network). |
+| No values appear in `REGISTER_VALUE` | Check sensor power and RS-485 wiring. Match `Device ID`, `Address`, `Function Code`, baud rate, parity, and data bits to the sensor. Restart the Modbus Gateway, wait for a poll, then refresh `REGISTER_VALUE`. See [Sections 4.2.3](#423-modbus), [4.3.1](#431-devices), and [5.4.2.3](#5423-register-value). |
+| `REGISTER_VALUE` shows an unexpected value | Check `Address`, `Function Code`, and `Multiplier` against the sensor's register map. See [Section 5.4.2.1](#5421-devices). |
+| Modbus values are not published to EMQX | Confirm internet access, a **Running** deployment, correct broker details, TLS, and CA certificate path. Ensure `MQTT Publish Topic Prefix` matches the authorization prefix and excludes `#`. See [Sections 5.3.9](#539-deployment-details), [5.3.11](#5311-configure-authorization), and [5.4.1.4](#5414-mqtt). |
+| EMQX rejects the Modbus Gateway's connection | Use the credentials from **Default Authentication** and a unique Client ID with a matching authorization rule. See [Sections 5.3.10](#5310-configure-authentication) and [5.3.11](#5311-configure-authorization). |
+| EMQX MQTT Client cannot connect | Confirm the deployment is **Running**, select **Connect with Added Authentication**, and use the credentials from [Section 5.3.10](#5310-configure-authentication). See [Sections 5.5.1](#551-confirm-instance-is-running) and [5.5.2](#552-provide-connection-details). |
+| EMQX MQTT Client connects but shows no values | Subscribe to `tibbo/modbus/sensors/#` at **QoS 0**. Check that the publish prefix matches and `REGISTER_VALUE` has data. See [Section 5.5](#55-emqx-mqtt-client). |
+| `MQTT_OUTBOX` is empty | Expected at QoS 0; the table tracks QoS 1 and 2. Verify published values with the EMQX MQTT Client. See [Section 4.4.3](#443-mqtt_outbox). |
+| Log timestamps do not match local time | Set `Device Time Zone` and verify network access and SNTP synchronization. See [Sections 4.2.1](#421-general) and [4.5.2](#452-time). |
+| Settings do not take effect after editing | Restart the Modbus Gateway under **System > Reboot Device** and allow up to 20 seconds for it to boot. See [Section 5.4.2.2](#5422-system-reboot-device). |
 
