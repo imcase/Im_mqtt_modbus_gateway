@@ -749,6 +749,8 @@ Authentication**. Enter these details:
 After completing the Modbus Gateway setup in Section 5.4, return to the EMQX
 MQTT Client and click **Connect**.
 
+![EMQX MQTT Client connection settings with gray annotations](https://raw.githubusercontent.com/imcase/Im_appblocks_mqtt_modbus_gateway/refs/heads/main/docs/assets/EMQX_MQTT_client_connect.png)
+
 <a id="553-subscribe"></a>
 #### 5.5.3 Subscribe [↑](#bookmarks "Back to Bookmarks")
 
