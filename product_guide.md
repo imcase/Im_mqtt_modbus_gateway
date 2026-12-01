@@ -61,9 +61,10 @@
       - [5.4.2.2 System > Reboot Device](#5422-system-reboot-device)
       - [5.4.2.3 `REGISTER_VALUE`](#5423-register-value)
   - [5.5 EMQX MQTT Client](#55-emqx-mqtt-client)
-    - [5.5.1 Provide connection details](#551-provide-connection-details)
-    - [5.5.2 Connect](#552-connect)
-    - [5.5.3 Subscribe](#553-subscribe)
+    - [5.5.1 Confirm Instance Is Running](#551-confirm-instance-is-running)
+    - [5.5.2 Provide connection details](#552-provide-connection-details)
+    - [5.5.3 Connect MQTT Client](#553-connect-mqtt-client)
+    - [5.5.4 Subscribe MQTT Client](#554-subscribe-mqtt-client)
 - [6. Commissioning checklist](#6-commissioning-checklist)
 - [7. Troubleshooting](#7-troubleshooting)
 
@@ -721,13 +722,24 @@ contains the expected values polled by the Modbus Gateway.
 ### 5.5 EMQX MQTT Client [↑](#bookmarks "Back to Bookmarks")
 
 Use EMQX's built-in MQTT Client to view the Modbus data published by the
-Modbus Gateway. Configure the client now, then connect and subscribe after
-completing the Modbus Gateway setup in Section 5.4.
+Modbus Gateway.
 
-<a id="551-provide-connection-details"></a>
-#### 5.5.1 Provide connection details [↑](#bookmarks "Back to Bookmarks")
 
-In EMQX, open `Diagnostics` → `MQTT Client` and select **Connect with Added
+<a id="551-confirm-instance-is-running"></a>
+#### 5.5.1 Confirm Instance Is Running [↑](#bookmarks "Back to Bookmarks")
+
+Return to the [EMQX deployment console](https://cloud-intl.emqx.com/console/deployments/bcfe6744/overview).
+
+In `Deployment Overview`, confirm that the deployment `Instance Status` is **Running**.
+
+> **NOTE:** If `Status` is **Stopped**, click `Start` next to `Settings` to start the deployment.
+
+![EMQX deployment overview showing the deployment instance as Running](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/EMQX_deployment_overview_running_example.png)
+
+<a id="552-provide-connection-details"></a>
+#### 5.5.2 Provide connection details [↑](#bookmarks "Back to Bookmarks")
+
+Navigate to `Diagnostics` → `MQTT Client` and select **Connect with Added
 Authentication**. Enter these details:
 
 - **Username** and **Password:** Use the credentials created in [Section
@@ -736,28 +748,31 @@ Authentication**. Enter these details:
   authorization rule from [Section 5.3.11](#5311-configure-authorization).
 - **QoS:** Select **QoS 0**. The Modbus Gateway publishes messages at QoS 0.
 
-> **NOTE:** The Modbus Gateway supports QoS 0 only; QoS 1 and QoS 2 are not
-> supported. The `#` wildcard subscribes to all subtopics under
-> `tibbo/modbus/sensors/`. Use it in the subscription here; do not add it to
-> the Modbus Gateway's `MQTT Publish Topic Prefix`.
+> **NOTE:**
+> - The Modbus Gateway supports QoS 0 only (QoS 1 and QoS 2 are NOT supported yet).
+> - The `#` wildcard subscribes to all subtopics under
+>   `tibbo/modbus/sensors/`.
+
+<br>
 
 ![EMQX Diagnostics page, MQTT Client with authentication, topic, and QoS fields](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/EMQX_MQTT_client.png)
 
-<a id="552-connect"></a>
-#### 5.5.2 Connect [↑](#bookmarks "Back to Bookmarks")
+<a id="553-connect-mqtt-client"></a>
+#### 5.5.3 Connect MQTT Client [↑](#bookmarks "Back to Bookmarks")
 
-After completing the Modbus Gateway setup in Section 5.4, return to the EMQX
-MQTT Client and click **Connect**.
+Click **Connect**.
 
-![EMQX MQTT Client connection settings with gray annotations](https://raw.githubusercontent.com/imcase/Im_appblocks_mqtt_modbus_gateway/refs/heads/main/docs/assets/EMQX_MQTT_client_connect.png)
+![EMQX MQTT Client connection settings with gray annotations](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/EMQX_MQTT_client_connect.png)
 
-<a id="553-subscribe"></a>
-#### 5.5.3 Subscribe [↑](#bookmarks "Back to Bookmarks")
+<a id="554-subscribe-mqtt-client"></a>
+#### 5.5.4 Subscribe MQTT Client [↑](#bookmarks "Back to Bookmarks")
 
 After the client connects, click **Subscribe** to receive Modbus data published
 by the Modbus Gateway.
 
 ![EMQX MQTT Client showing the Subscribe button](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/EMQX_MQTT_client_subscribe.png)
+
+<br> <br>
 
 <a id="6-commissioning-checklist"></a>
 ## 6. Commissioning checklist [↑](#bookmarks "Back to Bookmarks")
