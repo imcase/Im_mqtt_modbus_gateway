@@ -50,9 +50,12 @@
     - [5.3.9 Deployment Details](#539-deployment-details)
     - [5.3.10 Configure authentication](#5310-configure-authentication)
     - [5.3.11 Configure authorization](#5311-configure-authorization)
-  - [5.4 Modbus MQTT Gateway](#54-modbus-mqtt-gateway)
-    - [5.4.x Check Result](#54x-check-result)
-      - [5.4.x.x Database: `REGISTER_VALUE`](#54xx-register-value)
+  - [5.4 Modbus MQTT Gateway Console Config](#54-modbus-mqtt-gateway-console-config)
+    - [5.4.1 Settings](#541-settings)
+      - [5.4.1.1 General](#5411-general)
+    - [5.4.2 Network](#542-network)
+    - [5.4.3 Check Result](#543-check-result)
+      - [5.4.3.1 Database: `REGISTER_VALUE`](#5431-register-value)
   - [5.5 EMQX MQTT Client](#55-emqx-mqtt-client)
     - [5.5.1 Provide connection details](#551-provide-connection-details)
     - [5.5.2 Connect](#552-connect)
@@ -612,18 +615,39 @@ Under **Permissions**, click **Add** and enter:
 
 <br><br>
 
-<a id="54-modbus-mqtt-gateway"></a>
-### 5.4 Modbus MQTT Gateway [↑](#bookmarks "Back to Bookmarks")
+<a id="54-modbus-mqtt-gateway-console-config"></a>
+### 5.4 Modbus MQTT Gateway Console Config [↑](#bookmarks "Back to Bookmarks")
 
 Configure the Modbus Gateway for this deployment. This includes its network
 connection, Modbus communication settings, and register mappings for the data
 to publish to EMQX.
 
-<a id="54x-check-result"></a>
-#### 5.4.x Check Result [↑](#bookmarks "Back to Bookmarks")
+<a id="541-settings"></a>
+#### 5.4.1 Settings [↑](#bookmarks "Back to Bookmarks")
 
-<a id="54xx-register-value"></a>
-##### 5.4.x.x Database: `REGISTER_VALUE` [↑](#bookmarks "Back to Bookmarks")
+<a id="5411-general"></a>
+##### 5.4.1.1 General [↑](#bookmarks "Back to Bookmarks")
+
+If needed, set `Device Time Zone` as described in [Section 4.2.1](#421-general)
+to match your location so log timestamps show your local time.
+
+<a id="542-network"></a>
+#### 5.4.2 Network [↑](#bookmarks "Back to Bookmarks")
+
+Configure the Modbus Gateway's network to use DHCP or a static IP address.
+Internet access is required to connect to the **EMQX MQTT Broker**.
+
+For this example, we’ll use a static IP address.
+
+> **NOTE:** A static IP address is recommended over DHCP because it keeps the Modbus Gateway's IP address consistent.
+
+![Modbus MQTT Gateway Console Settings, Network tab showing example Ethernet network settings](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/mqtt_modbus_gateway_settings_network_example.png)
+
+<a id="543-check-result"></a>
+#### 5.4.3 Check Result [↑](#bookmarks "Back to Bookmarks")
+
+<a id="5431-register-value"></a>
+##### 5.4.3.1 Database: `REGISTER_VALUE` [↑](#bookmarks "Back to Bookmarks")
 
 Check that `REGISTER_VALUE` contains the expected values polled by the Modbus
 Gateway.
