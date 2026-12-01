@@ -53,9 +53,13 @@
   - [5.4 Modbus MQTT Gateway Console Config](#54-modbus-mqtt-gateway-console-config)
     - [5.4.1 Settings](#541-settings)
       - [5.4.1.1 General](#5411-general)
-    - [5.4.2 Network](#542-network)
-    - [5.4.3 Check Result](#543-check-result)
-      - [5.4.3.1 Database: `REGISTER_VALUE`](#5431-register-value)
+      - [5.4.1.2 Network](#5412-network)
+      - [5.4.1.3 Modbus](#5413-modbus)
+      - [5.4.1.4 MQTT](#5414-mqtt)
+    - [5.4.2 Database](#542-database)
+      - [5.4.2.1 `DEVICES`](#5421-devices)
+      - [5.4.2.2 System > Reboot Device](#5422-system-reboot-device)
+      - [5.4.2.3 `REGISTER_VALUE`](#5423-register-value)
   - [5.5 EMQX MQTT Client](#55-emqx-mqtt-client)
     - [5.5.1 Provide connection details](#551-provide-connection-details)
     - [5.5.2 Connect](#552-connect)
@@ -628,11 +632,11 @@ to publish to EMQX.
 <a id="5411-general"></a>
 ##### 5.4.1.1 General [↑](#bookmarks "Back to Bookmarks")
 
-If needed, set `Device Time Zone` as described in [Section 4.2.1](#421-general)
+Set `Device Time Zone` as described in [Section 4.2.1](#421-general)
 to match your location so log timestamps show your local time.
 
-<a id="542-network"></a>
-#### 5.4.2 Network [↑](#bookmarks "Back to Bookmarks")
+<a id="5412-network"></a>
+##### 5.4.1.2 Network [↑](#bookmarks "Back to Bookmarks")
 
 Configure the Modbus Gateway's network to use DHCP or a static IP address.
 Internet access is required to connect to the **EMQX MQTT Broker**.
@@ -641,16 +645,77 @@ For this example, we’ll use a static IP address.
 
 > **NOTE:** A static IP address is recommended over DHCP because it keeps the Modbus Gateway's IP address consistent.
 
+<br>
+
 ![Modbus MQTT Gateway Console Settings, Network tab showing example Ethernet network settings](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/mqtt_modbus_gateway_settings_network_example.png)
 
-<a id="543-check-result"></a>
-#### 5.4.3 Check Result [↑](#bookmarks "Back to Bookmarks")
+<a id="5413-modbus"></a>
+##### 5.4.1.3 Modbus [↑](#bookmarks "Back to Bookmarks")
 
-<a id="5431-register-value"></a>
-##### 5.4.3.1 Database: `REGISTER_VALUE` [↑](#bookmarks "Back to Bookmarks")
+Review the current Modbus configuration as described in
+[Section 4.2.3](#423-modbus) and make changes if needed.
 
-Check that `REGISTER_VALUE` contains the expected values polled by the Modbus
-Gateway.
+> **NOTE:** Make sure the `Baud rate` matches the connected Modbus sensor. If
+> it does not, the Modbus Gateway cannot poll data from the sensor.
+
+<a id="5414-mqtt"></a>
+##### 5.4.1.4 MQTT [↑](#bookmarks "Back to Bookmarks")
+
+Configure the MQTT settings to connect the Modbus Gateway to the EMQX MQTT Broker.
+
+Use the broker details from [Section 5.3.9](#539-deployment-details),
+the credentials from [Section 5.3.10](#5310-configure-authentication), and the
+authorization topic from [Section 5.3.11](#5311-configure-authorization).
+
+> **NOTE:**
+> - Set `MQTT TLS` to **Enabled** and set `MQTT TLS Certificate File Path` to
+>   the path of the CA certificate uploaded to the Modbus Gateway.
+> - Do not append the `#` wildcard to `MQTT Publish Topic Prefix`. Use `#` only
+>   in the EMQX authorization rule in [Section 5.3.11](#5311-configure-authorization).
+
+<br>
+
+![Modbus MQTT Gateway Console Settings, MQTT tab showing example broker settings](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/mqtt_modbus_gateway_settings_mqtt_example.png)
+
+<a id="542-database"></a>
+#### 5.4.2 Database [↑](#bookmarks "Back to Bookmarks")
+
+<a id="5421-devices"></a>
+##### 5.4.2.1 `DEVICES` [↑](#bookmarks "Back to Bookmarks")
+
+Add an entry to the `DEVICES` tab for each Modbus register address whose value
+you want the Modbus Gateway to publish to the EMQX MQTT Broker.
+
+> **NOTE:**
+> - Except for `Name`, enter `Device ID`, `Address`, `Function Code`, and
+>   `Multiplier` as specified in the field device's Modbus register map or
+>   datasheet.
+> - The `DEVICES` table supports up to **30** mappings.
+
+![Modbus MQTT Gateway Console Database page, DEVICES tab showing example mappings](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/mqtt_modbus_gateway_database_devices_example.png)
+
+<a id="5422-system-reboot-device"></a>
+##### 5.4.2.2 System > Reboot Device [↑](#bookmarks "Back to Bookmarks")
+
+To apply the new configuration, open the `System` page and click the
+`Reboot Device` button. Allow up to 20 seconds for the device to fully boot
+and become ready for use.
+
+![Modbus MQTT Gateway Console System page, Commands tab showing Reboot Device](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/mqtt_modbus_gateway_system_reboot_device.png)
+
+<a id="5423-register-value"></a>
+##### 5.4.2.3 `REGISTER_VALUE` [↑](#bookmarks "Back to Bookmarks")
+
+Go back to the `Database` page and open the `REGISTER_VALUE` tab. Check that it
+contains the expected values polled by the Modbus Gateway.
+
+> **NOTE:**
+> - If no data appears, wait 5 seconds, then click `Refresh` a few times.
+> - If data is still missing after refreshing, repeat this step a couple of times.
+
+<br>
+
+![Modbus MQTT Gateway Console Database page, REGISTER_VALUE tab showing polled values](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/mqtt_modbus_gateway_database_register_value_example.png)
 
 <a id="55-emqx-mqtt-client"></a>
 ### 5.5 EMQX MQTT Client [↑](#bookmarks "Back to Bookmarks")
