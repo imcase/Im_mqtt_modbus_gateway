@@ -168,11 +168,13 @@ interface for viewing data and configuring the device. To open it, enter
 
 The **Home** page gives you an overview of the Modbus Gateway.
 
-![Modbus MQTT Gateway Console Home page](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/mqtt_modbus_gateway_home.png)
-
 > **NOTE:**
-> - Select **Refresh** to update the information.
-> - Select **Change** to adjust the device time settings if needed.
+> - Click **Refresh** to update the information.
+> - Click **Change** to adjust the device time settings if needed.
+
+<br>
+
+![Modbus MQTT Gateway Console Home page](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/mqtt_modbus_gateway_home.png)
 
 <br>
 
@@ -194,6 +196,8 @@ Start with the **General** tab to configure the `Web Admin Password` and
 
 > **NOTE:** When you log in, use `Web Admin Username = admin`.
 
+<br>
+
 ![Modbus MQTT Gateway Console Settings, General tab](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/mqtt_modbus_gateway_settings_general.png)
 
 
@@ -203,12 +207,13 @@ Start with the **General** tab to configure the `Web Admin Password` and
 For Ethernet, the **Network** tab gives you two options: use DHCP, or enter a
 static IP address, netmask, and default gateway.
 
-![Modbus MQTT Gateway Console Settings, Network tab](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/mqtt_modbus_gateway_settings_network.png)
-
 > **NOTE:**
 > - DHCP may assign a different IP address and interrupt your connection to the console.
 > - If you want the device to remain reachable at a known address, use a **static** IP address.
 
+<br>
+
+![Modbus MQTT Gateway Console Settings, Network tab](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/mqtt_modbus_gateway_settings_network.png)
 
 <a id="423-modbus"></a>
 #### 4.2.3 Modbus [↑](#bookmarks "Back to Bookmarks")
@@ -218,6 +223,8 @@ bits, and poll interval.
 
 > **NOTE:** Make sure the baud rate matches your Modbus device; otherwise,
 > the Modbus Gateway cannot poll its data.
+
+<br>
 
 ![Modbus MQTT Gateway Console Settings, Modbus tab](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/mqtt_modbus_gateway_settings_modbus.png)
 
@@ -231,6 +238,8 @@ Configure the Modbus Gateway’s connection to the MQTT broker in the **MQTT** t
 > - `MQTT Client Certificate File Path` is for the Modbus Gateway's client
 >   certificate.
 
+<br>
+
 ![Modbus MQTT Gateway Console Settings, MQTT tab](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/mqtt_modbus_gateway_settings_mqtt.png)
 
 <a id="425-wi-fi"></a>
@@ -242,6 +251,8 @@ network, enter its SSID, security type, and password.
 > **NOTE:**
 > DHCP can be used, or a static IP address, netmask, and default gateway can be configured.
 
+<br>
+
 ![Modbus MQTT Gateway Console Settings, Wi-Fi tab](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/mqtt_modbus_gateway_settings_wifi.png)
 
 <a id="426-cellular"></a>
@@ -252,6 +263,8 @@ enter your carrier’s `Access Point Name` and the `SIM Card Pin` for your SIM.
 
 > **NOTE:** If your SIM card does not require a PIN, leave `SIM Card Pin` at
 > its default value: `?`.
+
+<br>
 
 ![Modbus MQTT Gateway Console Settings, Cellular tab](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/mqtt_modbus_gateway_settings_cellular.png)
 
@@ -352,6 +365,8 @@ It shows when each message was recorded, where it was sent, and details used to 
 >   broker or whether a message was received.
 > - The current firmware sends Modbus values at QoS 0, so they do not appear in this table.
 
+<br>
+
 ![Modbus MQTT Gateway Console Log, MQTT_OUTBOX tab](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/mqtt_modbus_gateway_log_mqtt_outbox.png)
 
 <br>
@@ -380,6 +395,8 @@ restart the device or initialize its stored settings:
 > **NOTE:** Restart the device after initializing settings or using the MD
 > button so that the restored settings take effect.
 
+<br>
+
 ![Modbus MQTT Gateway Console System, Commands tab](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/mqtt_modbus_gateway_system_commands.png)
 
 <a id="452-time"></a>
@@ -397,6 +414,8 @@ The following controls are available:
   SNTP server.
 
 > **NOTE:** If Sync with SNTP Server does not succeed, check the device’s network connection and make sure it has internet access.
+
+<br>
 
 ![Modbus MQTT Gateway Console System, Time tab](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/mqtt_modbus_gateway_system_time.png)
 
@@ -417,6 +436,8 @@ information each module records while the device is running:
 > - To set a level for **ALL** modules, choose one from the drop-down next to **All modules**, then select **Apply**.
 > - To set a level for **ONE** module, use the drop-down in that module's row.
 > - Log levels**reset** when the device reboots.
+
+<br>
 
 ![Modbus MQTT Gateway Console System, Logging tab](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/mqtt_modbus_gateway_system_logging.png)
 
@@ -488,9 +509,11 @@ Create an EMQX Cloud account at [EMQX Sign-Up](https://accounts.emqx.com/signup?
 After signing up, you may be redirected to a page displaying a `404` error.
 This is expected. Click the **EMQX Cloud** icon to continue.
 
-![EMQX 404 error page](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/EMQX_404_error_example.png)
-
 > **NOTE:** The temporary `404` page does not indicate that account creation failed.
+
+<br>
+
+![EMQX 404 error page](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/EMQX_404_error_example.png)
 
 <a id="533-start-a-free-account"></a>
 #### 5.3.3 Start a free account [↑](#bookmarks "Back to Bookmarks")
@@ -530,6 +553,8 @@ On the next page, configure the deployment:
 > credit card as long as the monthly spend limit remains `0`. If the free quota
 > is exceeded, the broker is stopped until the next quota period.
 
+<br>
+
 ![Select the Serverless deployment type](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/EMQX_serverless_plan_example.png)
 
 <a id="537-open-running-deployment"></a>
@@ -537,10 +562,12 @@ On the next page, configure the deployment:
 
 Confirm that the Serverless deployment status is **Running**. Click the `Deployment card` to open it (as marked in the screenshot).
 
-![Open the running EMQX deployment](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/EMQX_open_running_deployment_example.png)
-
 > **NOTE:** Do not click **New Deployment** when a suitable Serverless broker is
 > already running. That button creates a separate broker.
+
+<br>
+
+![Open the running EMQX deployment](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/EMQX_open_running_deployment_example.png)
 
 <a id="538-skip-the-setup-wizard"></a>
 #### 5.3.8 Skip the setup wizard [↑](#bookmarks "Back to Bookmarks")
@@ -565,6 +592,8 @@ C:\Users\<username>\Downloads\EMQX
 ```
 
 > **REMINDER:** A running deployment can be stopped by clicking the **STOP** button.
+
+<br>
 
 ![EMQX deployment overview](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/EMQX_deployment_overview_example.png)
 
@@ -605,6 +634,8 @@ Under **Permissions**, click **Add** and enter:
 - **Permission:** `Allow`
 
 ![EMQX authorization permissions](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/EMQX_authorization_permissions_topic_example.png)
+
+<br>
 
 > **NOTE:**
 > - Choose a unique Client ID for each Modbus Gateway connected to this EMQX
@@ -693,6 +724,8 @@ you want the Modbus Gateway to publish to the EMQX MQTT Broker.
 >   datasheet.
 > - The `DEVICES` table supports up to **30** mappings.
 
+<br>
+
 ![Modbus MQTT Gateway Console Database page, DEVICES tab showing example mappings](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/mqtt_modbus_gateway_database_devices_example.png)
 
 <a id="5422-system-reboot-device"></a>
@@ -733,6 +766,8 @@ Return to the [EMQX deployment console](https://cloud-intl.emqx.com/console/depl
 In `Deployment Overview`, confirm that the deployment `Instance Status` is **Running**.
 
 > **NOTE:** If `Status` is **Stopped**, click `Start` next to `Settings` to start the deployment.
+
+<br>
 
 ![EMQX deployment overview showing the deployment instance as Running](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/EMQX_deployment_overview_running_example.png)
 
