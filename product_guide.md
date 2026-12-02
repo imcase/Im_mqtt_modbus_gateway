@@ -805,6 +805,11 @@ Click **Connect**.
 After the client connects, click **Subscribe** to receive Modbus data published
 by the Modbus Gateway.
 
+> **NOTE:** Messages may take up to the sum of the configured `Modbus Poll Interval` (see [Section 5.4.1.3](#5413-modbus)) and `MQTT Publish Interval` (see [Section 5.4.1.4](#5414-mqtt)) to appear in the MQTT client.  
+> For **example**, if both intervals are set to `5 seconds`, the first messages may take up to `10 seconds` to arrive.
+
+<br>
+
 ![EMQX MQTT Client showing the Subscribe button](https://raw.githubusercontent.com/imcase/Im_mqtt_modbus_gateway/refs/heads/main/assets/EMQX_MQTT_client_subscribe.png)
 
 <br> <br>
