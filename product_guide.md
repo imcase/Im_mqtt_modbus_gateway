@@ -1,6 +1,5 @@
 
 ---
-> **Application:** `ModbusMQTTGatewayG3` v0.1.19  
 > **Firmware:** `ModbusMQTTGatewayG3` v1.0.1  
 > **Platform:** Tibbo TPP2W(G3)
 
